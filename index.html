@@ -68,20 +68,23 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:8px 16px 28px}
 <script type="module">
 {
 const APPS = [
-  {no:'01', name:'AI 강의자료 퀴즈 생성기', desc:'강의 노트·PDF·주제로 8가지 유형의 퀴즈와 해설을 만들고 채점합니다.', url:'https://claude.ai/artifact/SgwAP9JJf2PKqZmKC4Wpah'},
-  {no:'02', name:'실시간 투표/퀴즈', desc:'QR로 입장한 학생들의 투표 결과를 실시간 그래프로 보여 줍니다.', url:'https://claude.ai/artifact/NdZPNZb87LLJuinoPPiCdo'},
-  {no:'03', name:'디지털 플래시카드 학습기', desc:'용어 카드를 만들고 뒤집어 보며 외웁니다.'},
-  {no:'04', name:'AI 학습용 챗봇', desc:'강의 자료를 바탕으로 학생 질문에 답하는 챗봇입니다.'},
-  {no:'05', name:'학생 발표 평가 웹앱', desc:'발표를 기준표로 평가하고 결과를 모읍니다.'},
-  {no:'06', name:'강의자료 디지털 eBook', desc:'강의 자료를 넘겨 보는 디지털 책으로 만듭니다.'},
-  {no:'07', name:'AI 글쓰기·보고서 피드백', desc:'학생 글과 보고서에 기준별 피드백을 줍니다.'},
-  {no:'08', name:'인터랙티브 타임라인', desc:'사건을 시간 순서로 엮은 타임라인을 만듭니다.'},
-  {no:'09', name:'인터랙티브 개념 지도·마인드맵', desc:'개념 사이의 관계를 지도와 마인드맵으로 그립니다.'},
-  {no:'10', name:'인터랙티브 학습용 동영상 플레이어', desc:'동영상에 질문·메모를 넣어 보며 학습합니다.'}
+  {no:'01', name:'AI 강의자료 퀴즈 생성기', desc:'강의 노트·PDF·주제로 8가지 유형의 퀴즈와 해설을 만들고 채점합니다.', url:'https://claude.ai/artifact/SgwAP9JJf2PKqZmKC4Wpah', file:'apps/01.html'},
+  {no:'02', name:'실시간 투표/퀴즈', desc:'QR로 입장한 학생들의 투표 결과를 실시간 그래프로 보여 줍니다.', url:'https://claude.ai/artifact/NdZPNZb87LLJuinoPPiCdo', file:'apps/02.html'},
+  {no:'03', name:'디지털 플래시카드 학습기', desc:'용어 카드를 만들고 뒤집어 보며 외웁니다.', file:'apps/03.html'},
+  {no:'04', name:'AI 학습용 챗봇', desc:'강의 자료를 바탕으로 학생 질문에 답하는 챗봇입니다.', file:'apps/04.html'},
+  {no:'05', name:'학생 발표 평가 웹앱', desc:'발표를 기준표로 평가하고 결과를 모읍니다.', file:'apps/05.html'},
+  {no:'06', name:'강의자료 디지털 eBook', desc:'강의 자료를 넘겨 보는 디지털 책으로 만듭니다.', file:'apps/06.html'},
+  {no:'07', name:'AI 글쓰기·보고서 피드백', desc:'학생 글과 보고서에 기준별 피드백을 줍니다.', file:'apps/07.html'},
+  {no:'08', name:'인터랙티브 타임라인', desc:'사건을 시간 순서로 엮은 타임라인을 만듭니다.', file:'apps/08.html'},
+  {no:'09', name:'인터랙티브 개념 지도·마인드맵', desc:'개념 사이의 관계를 지도와 마인드맵으로 그립니다.', file:'apps/09.html'},
+  {no:'10', name:'인터랙티브 학습용 동영상 플레이어', desc:'동영상에 질문·메모를 넣어 보며 학습합니다.', file:'apps/10.html'}
 ];
 const $ = id => document.getElementById(id);
+// claude.ai 안이면 아티팩트를 띄우고, GitHub Pages 같은 일반 웹이면 같은 저장소의 apps/ 파일을 띄운다
+const WEB = typeof claude === 'undefined';
+const target = a => WEB ? a.file : a.url;
 const list = $('list');
-list.innerHTML = APPS.map(a => `<li><button type="button" data-no="${a.no}"><span class="no">${a.no}</span><span><b>${a.name}</b><span class="st${a.url ? ' on' : ''}">${a.url ? '● 사용 가능' : '준비 중'}</span></span></button></li>`).join('');
+list.innerHTML = APPS.map(a => `<li><button type="button" data-no="${a.no}"><span class="no">${a.no}</span><span><b>${a.name}</b><span class="st${target(a) ? ' on' : ''}">${target(a) ? '● 사용 가능' : '준비 중'}</span></span></button></li>`).join('');
 let embed = null, handle = null, cur = '';
 async function show(no) {
   const a = APPS.find(x => x.no === no) || APPS[0];
@@ -91,15 +94,21 @@ async function show(no) {
   if (location.hash !== '#app-' + a.no) history.replaceState(null, '', '#app-' + a.no);
   if (handle) { try { handle.remove(); } catch {} handle = null; }
   const fr = $('frame'); fr.textContent = '';
-  if (!a.url) {
+  const url = target(a);
+  if (!url) {
     fr.hidden = true; $('open').hidden = true; $('soon').hidden = false;
     $('soonNo').textContent = a.no; $('soonName').textContent = a.name; $('soonDesc').textContent = a.desc; return;
   }
-  $('soon').hidden = true; fr.hidden = false; $('open').hidden = false; $('open').href = a.url;
-  const link = document.createElement('a'); link.href = a.url; link.target = '_blank'; link.rel = 'noopener'; link.textContent = a.name + ' 열기'; fr.append(link);
+  $('soon').hidden = true; fr.hidden = false; $('open').hidden = false; $('open').href = url;
+  if (WEB) {
+    const f = document.createElement('iframe'); f.src = url; f.title = a.name;
+    f.allow = 'fullscreen; clipboard-write; autoplay'; f.style.cssText = 'width:100%;height:100%;border:0;border-radius:24px;background:#ececeb;box-shadow:var(--raise)';
+    fr.append(f); return;
+  }
+  const link = document.createElement('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener'; link.textContent = a.name + ' 열기'; fr.append(link);
   if (embed === null) { try { embed = await claude.use('embed'); } catch { embed = false; } }
   if (embed && embed.render && cur === a.no) {
-    try { handle = await embed.render(fr, { server: 'Artifacts', tool: 'render_artifact', input: { slug: a.url }, theme: 'light' }); } catch {}
+    try { handle = await embed.render(fr, { server: 'Artifacts', tool: 'render_artifact', input: { slug: url }, theme: 'light' }); } catch {}
   }
 }
 list.addEventListener('click', e => { const b = e.target.closest('button[data-no]'); if (b) show(b.dataset.no); });
